@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Bemtgen Attorneys</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-900 flex items-center justify-center min-h-screen p-6">
+
+    <div class="bg-white w-full max-w-md rounded-[2.5rem] shadow-2xl p-10">
+        <div class="text-center mb-8">
+            <div class="flex justify-center mb-4">
+                <svg width="60" height="60" viewBox="0 0 100 100">
+                    <g stroke="#C8A96A" stroke-width="3" fill="none">
+                        <line x1="50" y1="20" x2="50" y2="60"/>
+                        <line x1="25" y1="30" x2="75" y2="30"/>
+                        <line x1="25" y1="30" x2="15" y2="55"/>
+                        <circle cx="15" cy="65" r="8"/>
+                        <line x1="75" y1="30" x2="85" y2="55"/>
+                        <circle cx="85" cy="65" r="8"/>
+                    </g>
+                </svg>
+            </div>
+            <h1 class="text-2xl font-bold text-slate-800">Admin-Bereich</h1>
+            <p class="text-slate-400 text-sm mt-2">Bitte loggen Sie sich ein, um Inhalte zu bearbeiten.</p>
+        </div>
+
+        <form id="login-form" class="space-y-5">
+            <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-2 ml-1">E-Mail Adresse</label>
+                <input type="email" id="email" 
+                    class="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none transition" 
+                    placeholder="name@beispiel.de" required>
+            </div>
+            
+            <div>
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-2 ml-1">Passwort</label>
+                <input type="password" id="password" 
+                    class="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none transition" 
+                    placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" id="login-btn"
+                class="w-full bg-blue-600 text-white font-bold py-4 rounded-2xl hover:bg-blue-700 shadow-lg shadow-blue-200 transition transform active:scale-95">
+                Anmelden
+            </button>
+        </form>
+
+        <div id="error-msg" class="mt-6 p-4 bg-red-50 text-red-600 text-sm rounded-2xl text-center hidden">
+            Login fehlgeschlagen. Bitte prüfen Sie Ihre Daten.
+        </div>
+    </div>
+
+    <script>
+        // Supabase Verbindung
+        const supabaseUrl = 'https://cxsrbensqcnoxlfzsfzg.supabase.co';
+        const supabaseKey = 'sb_publishable_ukzwNsIbmoWWh7W0GcaEbA_nI4ldGLB';
+        const _supabase = supabase.createClient(supabaseUrl, supabaseKey);
+
+        const loginForm = document.getElementById('login-form');
+        const loginBtn = document.getElementById('login-btn');
+        const errorMsg = document.getElementById('error-msg');
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // UI Update
+            errorMsg.classList.add('hidden');
+            loginBtn.innerText = "Prüfe...";
+            loginBtn.disabled = true;
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            // Supabase Auth Login
+            const { data, error } = await _supabase.auth.signInWithPassword({
+                email: email,
+                password: password,
+            });
+
+            if (error) {
+                // Fehler anzeigen
+                errorMsg.innerText = "Fehler: " + error.message;
+                errorMsg.classList.remove('hidden');
+                loginBtn.innerText = "Anmelden";
+                loginBtn.disabled = false;
+            } else {
+                // Erfolg: Weiterleitung zum Dashboard
+                loginBtn.innerText = "Erfolgreich!";
+                window.location.href = 'dashboard.html';
+            }
+        });
+
+        // Check ob bereits eingeloggt
+        async function checkSession() {
+            const { data } = await _supabase.auth.getSession();
+            if (data.session) {
+                window.location.href = 'dashboard.html';
+            }
+        }
+        checkSession();
+    </script>
+
+</body>
+</html>

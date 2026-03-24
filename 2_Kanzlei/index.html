@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bemtgen Attorneys at Law</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+.rounded-card { border-radius: 2rem; }
+.lang-btn.active { color:#2563eb; border-color:#2563eb; font-weight:bold; background:#e0f2fe; }
+
+/* Hamburger Animation (1:1 aus Expertise) */
+.hamburger { cursor:pointer; width:24px; height:18px; display:flex; flex-direction:column; justify-content:space-between; }
+.hamburger span { display:block; height:2px; background:#111827; border-radius:1px; transition: all 0.3s ease-in-out; }
+.hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px,5px); }
+.hamburger.open span:nth-child(2) { opacity:0; }
+.hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px,-5px); }
+</style>
+</head>
+<body>
+
+<nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-100">
+<div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+<a href="index.html" class="flex items-center space-x-3">
+<svg width="40" height="40" viewBox="0 0 100 100"><g stroke="#C8A96A" stroke-width="3" fill="none"><line x1="50" y1="20" x2="50" y2="60"/><line x1="25" y1="30" x2="75" y2="30"/><line x1="25" y1="30" x2="15" y2="55"/><circle cx="15" cy="65" r="8"/><line x1="75" y1="30" x2="85" y2="55"/><circle cx="85" cy="65" r="8"/></g></svg>
+<span class="text-xl font-bold uppercase tracking-wide">BEMTGEN <span class="text-blue-600">ATTORNEYS</span></span>
+</a>
+
+<div class="hidden md:flex space-x-8 text-sm font-semibold text-slate-500">
+<a href="index.html" id="nav-home">Home</a>
+<a href="team.html" id="nav-team">Team</a>
+<a href="expertise.html" id="nav-exp">Expertise</a>
+<a href="contact.html" id="nav-contact">Contact</a>
+</div>
+
+<div class="flex items-center space-x-4">
+<div class="flex space-x-2 text-[10px] font-bold">
+<button onclick="setLanguage('de')" id="btn-de" class="lang-btn active px-2 py-1 border rounded-lg">DE</button>
+<button onclick="setLanguage('fr')" id="btn-fr" class="lang-btn px-2 py-1 border rounded-lg">FR</button>
+<button onclick="setLanguage('en')" id="btn-en" class="lang-btn px-2 py-1 border rounded-lg">EN</button>
+</div>
+<div class="md:hidden">
+  <div id="hamburger-btn" class="hamburger">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+</div>
+</div>
+</div>
+
+<div id="mobile-menu" class="hidden md:hidden flex flex-col px-6 pb-4 space-y-4 text-sm font-semibold text-slate-600 bg-white">
+  <a href="index.html" id="mob-home">Home</a>
+  <a href="team.html" id="mob-team">Team</a>
+  <a href="expertise.html" id="mob-exp">Expertise</a>
+  <a href="contact.html" id="mob-contact">Contact</a>
+</div>
+</nav>
+
+<header class="max-w-7xl mx-auto px-6 pt-16 pb-12">
+<div class="bg-slate-900 text-white p-10 md:p-20 rounded-card">
+<h1 id="hero-title" class="text-4xl md:text-6xl font-bold mb-6">Lade...</h1>
+<p id="hero-sub" class="text-slate-400 mb-8 italic">...</p>
+<button id="hero-btn" class="bg-blue-600 px-8 py-4 rounded-2xl">Kontakt</button>
+</div>
+</header>
+
+<section class="max-w-7xl mx-auto px-6 py-12">
+<div class="grid md:grid-cols-3 gap-8">
+<div class="bg-white p-8 rounded-card shadow-sm border border-slate-50">
+<h3 id="exp1-title" class="font-bold text-blue-600 mb-2 text-lg">Sprachkompetenzen</h3>
+<p id="exp1-text" class="text-slate-600 text-sm leading-relaxed">...</p>
+</div>
+<div class="bg-white p-8 rounded-card shadow-sm border border-slate-50">
+<h3 id="exp2-title" class="font-bold text-blue-600 mb-2 text-lg">Rechtsbereiche</h3>
+<p id="exp2-text" class="text-slate-600 text-sm leading-relaxed">...</p>
+</div>
+<div class="bg-white p-8 rounded-card shadow-sm border border-slate-50">
+<h3 id="exp3-title" class="font-bold text-blue-600 mb-2 text-lg">Über uns</h3>
+<p id="exp3-text" class="text-slate-600 text-sm leading-relaxed">...</p>
+</div>
+</div>
+</section>
+
+<footer class="bg-slate-900 text-white pt-20 pb-10 rounded-t-[60px] mt-20">
+<div class="max-w-7xl mx-auto px-6 text-center">
+  <div class="text-3xl font-black uppercase mb-6 italic">BEMTGEN<span class="text-blue-600">.</span></div>
+  <div class="flex justify-center space-x-6 mb-8 text-slate-400 text-sm uppercase font-bold">
+    <a href="./login.html" class="hover:text-blue-600 transition">Login</a>
+  </div>
+  <p class="text-slate-500 text-xs tracking-[0.3em] uppercase mb-8">Excellence in Law</p>
+  <div class="border-t border-slate-800 pt-8 text-slate-600 text-[10px] tracking-widest uppercase">
+    © 2026 BEMTGEN ATTORNEYS AT LAW.
+  </div>
+</div>
+</footer>
+
+<script>
+const supabaseUrl = 'https://cxsrbensqcnoxlfzsfzg.supabase.co';
+const supabaseKey = 'sb_publishable_ukzwNsIbmoWWh7W0GcaEbA_nI4ldGLB';
+const _supabase = supabase.createClient(supabaseUrl, supabaseKey);
+
+// Statische Titel
+const staticTitles = {
+    de: { exp1: "Sprachkompetenzen", exp2: "Rechtsbereiche", exp3: "Über uns", home: "Home", team: "Team", exp: "Expertise", contact: "Kontakt", btn: "Kontakt" },
+    fr: { exp1: "Compétences linguistiques", exp2: "Domaines juridiques", exp3: "À propos de nous", home: "Accueil", team: "Équipe", exp: "Expertise", contact: "Contact", btn: "Contact" },
+    en: { exp1: "Language Skills", exp2: "Practice Areas", exp3: "About Us", home: "Home", team: "Team", exp: "Expertise", contact: "Contact", btn: "Contact" }
+};
+
+let globalData = [];
+let currentLang = 'de';
+
+// Hamburger Script (1:1 aus Expertise)
+const hamburgerBtn = document.getElementById('hamburger-btn');
+const mobileMenu = document.getElementById('mobile-menu');
+hamburgerBtn.addEventListener('click', ()=>{
+  hamburgerBtn.classList.toggle('open');
+  mobileMenu.classList.toggle('hidden');
+});
+
+async function loadContent() {
+    const { data, error } = await _supabase.from('translation').select('*');
+    if (error) return console.error(error);
+    globalData = data;
+    render();
+}
+
+function render() {
+    const t = staticTitles[currentLang];
+    
+    // Texte setzen
+    document.getElementById('exp1-title').innerText = t.exp1;
+    document.getElementById('exp2-title').innerText = t.exp2;
+    document.getElementById('exp3-title').innerText = t.exp3;
+    document.getElementById('nav-home').innerText = t.home;
+    document.getElementById('nav-team').innerText = t.team;
+    document.getElementById('nav-exp').innerText = t.exp;
+    document.getElementById('nav-contact').innerText = t.contact;
+    document.getElementById('hero-btn').innerText = t.btn;
+    
+    // Mobile Nav Texte (optional für Mehrsprachigkeit)
+    if(document.getElementById('mob-home')) {
+      document.getElementById('mob-home').innerText = t.home;
+      document.getElementById('mob-team').innerText = t.team;
+      document.getElementById('mob-exp').innerText = t.exp;
+      document.getElementById('mob-contact').innerText = t.contact;
+    }
+
+    const mapping = {
+        'heroTitle': 'hero-title',
+        'box_sprachen': 'exp1-text',
+        'Unsere Rechtsbereiche': 'exp2-text',
+        'Über uns': 'exp3-text'
+    };
+
+    globalData.forEach(item => {
+        const elementId = mapping[item.key];
+        const element = document.getElementById(elementId);
+        if (element) {
+            element.innerText = item[currentLang] || "";
+        }
+    });
+
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+    document.getElementById(`btn-${currentLang}`)?.classList.add('active');
+}
+
+function setLanguage(lang) {
+    currentLang = lang;
+    render();
+}
+
+loadContent();
+</script>
+</body>
+</html>

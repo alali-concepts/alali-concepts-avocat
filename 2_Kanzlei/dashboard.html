@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Bemtgen</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
+        .modal { transition: opacity 0.25s ease; }
+        .modal-active { overflow: hidden; }
+        .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+        .lang-btn-ui.active { background-color: #2563eb; color: white; border-color: #2563eb; }
+        .tab-btn.active { border-bottom: 2px solid #2563eb; color: #2563eb; }
+        .drop-zone--over { border-color: #2563eb !important; background-color: #eff6ff !important; }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-8">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-blue-600 p-2 rounded-lg text-white">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                    </div>
+                    <h1 class="text-xl font-bold text-slate-800 tracking-tight hidden md:block">Admin Panel</h1>
+                </div>
+                <div class="flex space-x-6 text-sm font-bold text-slate-400">
+                    <button onclick="switchTab('content')" id="tab-content" class="tab-btn active pb-1 transition">Allgemein</button>
+                    <button onclick="switchTab('expertise')" id="tab-expertise" class="tab-btn pb-1 transition">Expertise</button>
+                    <button onclick="switchTab('team')" id="tab-team" class="tab-btn pb-1 transition">Team</button>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-4">
+                <div class="flex items-center space-x-2 bg-slate-100 p-1 rounded-xl">
+                    <button onclick="setUiLang('de')" id="ui-de" class="lang-btn-ui px-3 py-1 text-xs font-bold rounded-lg transition">DE</button>
+                    <button onclick="setUiLang('fr')" id="ui-fr" class="lang-btn-ui px-3 py-1 text-xs font-bold rounded-lg transition text-slate-500">FR</button>
+                    <button onclick="setUiLang('en')" id="ui-en" class="lang-btn-ui px-3 py-1 text-xs font-bold rounded-lg transition text-slate-500">EN</button>
+                </div>
+                <button onclick="logout()" id="nav-logout" class="text-sm font-semibold text-red-500 hover:bg-red-50 px-4 py-2 rounded-xl transition">Abmelden</button>
+            </div>
+        </div>
+    </nav>
+
+    <main id="app" class="max-w-7xl mx-auto px-6 py-10 hidden">
+        <header class="mb-8 flex justify-between items-end">
+            <div>
+                <h2 id="dash-title" class="text-3xl font-bold text-slate-900">Inhaltsbereiche</h2>
+                <p id="dash-subtitle" class="text-slate-500">Wähle einen Bereich zum Bearbeiten.</p>
+            </div>
+            <button id="add-member-btn" onclick="addNewMember()" class="hidden bg-green-600 text-white px-6 py-3 rounded-2xl font-bold shadow-lg hover:bg-green-700 transition flex items-center">
+                <span class="mr-2">+</span> Mitarbeiter hinzufügen
+            </button>
+        </header>
+
+        <div id="card-container" class="card-grid"></div>
+    </main>
+
+    <div id="edit-modal" class="modal opacity-0 pointer-events-none fixed w-full h-full top-0 left-0 flex items-center justify-center z-50 p-4">
+        <div class="modal-overlay absolute w-full h-full bg-slate-900/50 backdrop-blur-sm" onclick="toggleModal()"></div>
+        <div class="modal-container bg-white w-full max-w-4xl mx-auto rounded-[2rem] shadow-2xl z-50 overflow-y-auto max-h-[90vh]">
+            <div class="p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h3 id="modal-title" class="text-2xl font-bold text-slate-800">Bearbeiten</h3>
+                        <p id="modal-key-display" class="text-xs text-slate-400 font-mono mt-1"></p>
+                    </div>
+                    <button onclick="toggleModal()" class="text-slate-400 hover:text-slate-600"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+                </div>
+
+                <div id="modal-fields" class="grid grid-cols-1 gap-6"></div>
+
+                <div class="mt-8 flex justify-between items-center">
+                    <button id="delete-btn" class="hidden text-red-500 font-bold hover:underline transition">Löschen</button>
+                    <div class="flex space-x-4 ml-auto">
+                        <button onclick="toggleModal()" id="btn-cancel" class="px-6 py-3 rounded-2xl font-semibold text-slate-500 hover:bg-slate-100 transition">Abbrechen</button>
+                        <button id="save-btn" class="px-10 py-3 bg-blue-600 text-white rounded-2xl font-bold shadow-lg shadow-blue-200 hover:bg-blue-700 transition transform active:scale-95">Speichern</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const _supabase = supabase.createClient('https://cxsrbensqcnoxlfzsfzg.supabase.co', 'sb_publishable_ukzwNsIbmoWWh7W0GcaEbA_nI4ldGLB');
+
+        const uiTranslations = {
+            de: { title: "Inhalte (Allgemein)", expTitle: "Expertise-Texte", teamTitle: "Team-Verwaltung", sub: "Klicke auf einen Bereich zum Bearbeiten.", logout: "Abmelden", cancel: "Abbrechen", save: "Speichern", expertise: "Expertise" },
+            fr: { title: "Contenu général", expTitle: "Textes Expertise", teamTitle: "Gestion de l'équipe", sub: "Cliquez pour éditer.", logout: "Déconnexion", cancel: "Annuler", save: "Enregistrer", expertise: "Expertise" },
+            en: { title: "General Content", expTitle: "Expertise Texts", teamTitle: "Team Management", sub: "Click to edit.", logout: "Logout", cancel: "Cancel", save: "Save", expertise: "Expertise" }
+        };
+
+        // Schönere Namen für die Keys in der Liste
+        const friendlyKeys = { 
+            'heroTitle': 'Haupt-Titel (Hero)', 
+            'expertise_title': 'Titel: Unsere Expertise',
+            'expertise_subtitle': 'Untertitel: Expertise',
+            'immo_title': 'Titel: Immobilienrecht',
+            'immo_desc': 'Text: Immobilienrecht',
+            'straf_title': 'Titel: Strafrecht',
+            'straf_desc': 'Text: Strafrecht'
+        };
+
+        let currentUiLang = 'de';
+        let currentTab = 'content';
+
+        async function checkAuth() {
+            const { data: { session } } = await _supabase.auth.getSession();
+            if (!session) window.location.href = 'login.html';
+            else { document.getElementById('app').classList.remove('hidden'); setUiLang('de'); }
+        }
+
+        function setUiLang(lang) {
+            currentUiLang = lang;
+            const t = uiTranslations[lang];
+            document.getElementById('nav-logout').innerText = t.logout;
+            document.getElementById('btn-cancel').innerText = t.cancel;
+            document.getElementById('save-btn').innerText = t.save;
+            document.querySelectorAll('.lang-btn-ui').forEach(b => b.classList.remove('active', 'text-white'));
+            document.getElementById(`ui-${lang}`).classList.add('active');
+            renderDashboard();
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(`tab-${tab}`).classList.add('active');
+            
+            const addBtn = document.getElementById('add-member-btn');
+            addBtn.classList.toggle('hidden', tab !== 'team');
+            
+            renderDashboard();
+        }
+
+        function renderDashboard() {
+            const t = uiTranslations[currentUiLang];
+            if (currentTab === 'content') {
+                document.getElementById('dash-title').innerText = t.title;
+                loadTranslationCards('translation');
+            } else if (currentTab === 'expertise') {
+                document.getElementById('dash-title').innerText = t.expTitle;
+                loadTranslationCards('translation_expertise');
+            } else {
+                document.getElementById('dash-title').innerText = t.teamTitle;
+                loadTeamCards();
+            }
+        }
+
+        async function loadTranslationCards(tableName) {
+            const { data, error } = await _supabase.from(tableName).select('*').order('key');
+            if (error) return;
+            const container = document.getElementById('card-container');
+            container.innerHTML = '';
+            data.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-6 rounded-3xl shadow-sm border border-slate-200 cursor-pointer hover:border-blue-400 transition";
+                card.onclick = () => openEditModal(item, tableName);
+                card.innerHTML = `<h3 class="font-bold text-slate-800 mb-1">${friendlyKeys[item.key] || item.key}</h3><p class="text-xs text-slate-400 truncate">${item[currentUiLang] || '...'}</p>`;
+                container.appendChild(card);
+            });
+        }
+
+        async function loadTeamCards() {
+            const { data, error } = await _supabase.from('team').select('*').order('id');
+            if (error) return;
+            const container = document.getElementById('card-container');
+            container.innerHTML = '';
+            data.forEach(m => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-6 rounded-3xl shadow-sm border border-slate-200 cursor-pointer hover:border-blue-400 transition flex items-center space-x-4";
+                card.onclick = () => openEditModal(m, 'team');
+                card.innerHTML = `<img src="${m.image_url || 'https://via.placeholder.com/150'}" class="w-12 h-12 rounded-full object-cover bg-slate-100"><div><h3 class="font-bold text-slate-800">${m.name}</h3><p class="text-[10px] text-blue-600 uppercase font-bold">${m['role_'+currentUiLang] || 'Position'}</p></div>`;
+                container.appendChild(card);
+            });
+        }
+
+        function openEditModal(item, type) {
+            const fields = document.getElementById('modal-fields');
+            const deleteBtn = document.getElementById('delete-btn');
+            fields.innerHTML = '';
+            deleteBtn.classList.add('hidden');
+
+            if (type === 'team') {
+                deleteBtn.classList.remove('hidden');
+                document.getElementById('modal-title').innerText = item.name;
+                fields.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${createInput('NAME', 'edit-name', item.name)}
+                        ${createInput('BILD URL', 'edit-img', item.image_url)}
+                    </div>
+                    <div class="grid grid-cols-3 gap-4">
+                        ${createInput('ROLE DE', 'role_de', item.role_de)} ${createInput('ROLE FR', 'role_fr', item.role_fr)} ${createInput('ROLE EN', 'role_en', item.role_en)}
+                    </div>
+                    ${createTextarea('BIO DE', 'bio_de', item.bio_de)} ${createTextarea('BIO FR', 'bio_fr', item.bio_fr)} ${createTextarea('BIO EN', 'bio_en', item.bio_en)}
+                `;
+                document.getElementById('save-btn').onclick = () => saveTeam(item.id);
+                deleteBtn.onclick = () => deleteMember(item.id);
+            } else {
+                // Für 'translation' ODER 'translation_expertise'
+                document.getElementById('modal-title').innerText = friendlyKeys[item.key] || item.key;
+                fields.innerHTML = `${createTextarea('DEUTSCH', 'edit-de', item.de)}${createTextarea('FRANÇAIS', 'edit-fr', item.fr)}${createTextarea('ENGLISH', 'edit-en', item.en)}`;
+                document.getElementById('save-btn').onclick = () => saveTranslation(type, item.key);
+            }
+            toggleModal();
+        }
+
+        async function saveTranslation(tableName, key) {
+            const btn = document.getElementById('save-btn');
+            btn.innerText = "Speichere...";
+            const { error } = await _supabase.from(tableName).update({ 
+                de: document.getElementById('edit-de').value, 
+                fr: document.getElementById('edit-fr').value, 
+                en: document.getElementById('edit-en').value 
+            }).eq('key', key);
+            if (error) alert(error.message);
+            closeAndReload();
+        }
+
+        async function saveTeam(id) {
+            const btn = document.getElementById('save-btn');
+            btn.innerText = "Speichere...";
+            const obj = {
+                name: document.getElementById('edit-name').value,
+                image_url: document.getElementById('edit-img').value,
+                role_de: document.getElementById('role_de').value,
+                role_fr: document.getElementById('role_fr').value,
+                role_en: document.getElementById('role_en').value,
+                bio_de: document.getElementById('bio_de').value,
+                bio_fr: document.getElementById('bio_fr').value,
+                bio_en: document.getElementById('bio_en').value
+            };
+            const { error } = await _supabase.from('team').update(obj).eq('id', id);
+            if (error) alert(error.message);
+            closeAndReload();
+        }
+
+        async function addNewMember() {
+            await _supabase.from('team').insert([{ name: 'Neuer Mitarbeiter', role_de: 'Partner' }]);
+            renderDashboard();
+        }
+
+        async function deleteMember(id) {
+            if(confirm("Löschen?")) {
+                await _supabase.from('team').delete().eq('id', id);
+                closeAndReload();
+            }
+        }
+
+        function createTextarea(label, id, val) { return `<div class="space-y-1"><label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">${label}</label><textarea id="${id}" class="w-full h-24 p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 transition">${val || ''}</textarea></div>`; }
+        function createInput(label, id, val) { return `<div class="space-y-1"><label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">${label}</label><input id="${id}" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 transition" value="${val || ''}"></div>`; }
+        function closeAndReload() { setTimeout(() => { toggleModal(); renderDashboard(); }, 500); }
+        function toggleModal() { document.getElementById('edit-modal').classList.toggle('opacity-0'); document.getElementById('edit-modal').classList.toggle('pointer-events-none'); document.body.classList.toggle('modal-active'); }
+        async function logout() { await _supabase.auth.signOut(); window.location.href = 'login.html'; }
+        checkAuth();
+    </script>
+</body>
+</html>

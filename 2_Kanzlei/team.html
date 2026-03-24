@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team | Bemtgen Attorneys</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        
+        /* Hamburger Animation (Exakt wie Expertise) */
+        .hamburger { cursor:pointer; width:24px; height:18px; display:flex; flex-direction:column; justify-content:space-between; z-index: 60; }
+        .hamburger span { display:block; height:2px; background:#111827; border-radius:1px; transition: all 0.3s ease-in-out; }
+        .hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px,5px); }
+        .hamburger.open span:nth-child(2) { opacity:0; }
+        .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px,-5px); }
+
+        .active-lang { color:#2563eb; border-color:#2563eb; background:#e0f2fe; }
+        .team-card { background:white; border-radius:40px; border:1px solid #e2e8f0; overflow:hidden; transition: all 0.3s ease-in-out; }
+        .team-card:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1); }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+
+<nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-100">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+        
+        <a href="index.html" class="flex items-center space-x-3 z-[60]">
+            <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white font-bold text-xl">B</div>
+            <span class="text-xl font-bold uppercase tracking-wide">BEMTGEN <span class="text-blue-600">ATTORNEYS</span></span>
+        </a>
+
+        <div class="hidden md:flex space-x-8 text-sm font-semibold text-slate-500">
+            <a href="index.html" id="nav-home" class="hover:text-blue-600 transition">Home</a>
+            <a href="team.html" class="text-blue-600">Team</a>
+            <a href="expertise.html" id="nav-exp" class="hover:text-blue-600 transition">Expertise</a>
+        </div>
+
+        <div class="flex items-center space-x-4">
+            <div class="flex space-x-2 text-[10px] font-bold">
+                <button onclick="updateLang('de')" id="lang-de" class="active-lang px-2 py-1 border rounded-lg">DE</button>
+                <button onclick="updateLang('fr')" id="lang-fr" class="px-2 py-1 border rounded-lg text-slate-400">FR</button>
+                <button onclick="updateLang('en')" id="lang-en" class="px-2 py-1 border rounded-lg text-slate-400">EN</button>
+            </div>
+            
+            <div class="md:hidden">
+                <div id="hamburger-btn" class="hamburger">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="mobile-menu" class="hidden md:hidden flex flex-col px-6 pb-4 space-y-4 text-sm font-semibold text-slate-600 bg-white border-b border-slate-100">
+        <a href="index.html" class="mob-nav-home hover:text-blue-600">Home</a>
+        <a href="team.html" class="text-blue-600">Team</a>
+        <a href="expertise.html" class="mob-nav-exp hover:text-blue-600">Expertise</a>
+        <a href="contact.html" class="hover:text-blue-600">Kontakt</a>
+    </div>
+</nav>
+
+<header class="max-w-7xl mx-auto px-6 pt-16 pb-12">
+    <div class="bg-slate-900 text-white p-10 md:p-20 rounded-[3rem]">
+        <h1 id="team-title" class="text-4xl md:text-6xl font-bold mb-6 italic uppercase tracking-tighter">...</h1>
+        <p id="team-subtitle" class="text-slate-400 text-lg">...</p>
+    </div>
+</header>
+
+<main id="team-container" class="max-w-7xl mx-auto px-6 py-16 grid grid-cols-1 md:grid-cols-2 gap-12">
+</main>
+
+<footer class="bg-slate-900 text-white pt-20 pb-10 rounded-t-[60px] mt-20">
+    <div class="max-w-7xl mx-auto px-6 text-center">
+        <div class="text-3xl font-black uppercase mb-6 italic">BEMTGEN<span class="text-blue-600">.</span></div>
+        <div class="flex justify-center space-x-6 mb-8 text-slate-400 text-sm uppercase font-bold">
+            <a href="./login.html" class="hover:text-blue-600 transition">Login</a>
+        </div>
+        <p class="text-slate-500 text-xs tracking-[0.3em] uppercase mb-8">Excellence in Law</p>
+        <div class="border-t border-slate-800 pt-8 text-slate-600 text-[10px] tracking-widest uppercase">
+            © 2026 BEMTGEN ATTORNEYS AT LAW.
+        </div>
+    </div>
+</footer>
+
+<script>
+    const _supabase = supabase.createClient('https://cxsrbensqcnoxlfzsfzg.supabase.co', 'sb_publishable_ukzwNsIbmoWWh7W0GcaEbA_nI4ldGLB');
+
+    const ui = {
+        de: { title: "Unser Team", sub: "Die Expert:innen hinter Bemtgen Attorneys.", home: "Home", exp: "Expertise" },
+        fr: { title: "Notre équipe", sub: "Les experts derrière Bemtgen Attorneys.", home: "Accueil", exp: "Expertise" },
+        en: { title: "Our Team", sub: "The experts behind Bemtgen Attorneys.", home: "Home", exp: "Expertise" }
+    };
+
+    let currentLang = localStorage.getItem("lang") || "de";
+
+    async function loadTeam() {
+        const t = ui[currentLang];
+        document.getElementById('team-title').innerText = t.title;
+        document.getElementById('team-subtitle').innerText = t.sub;
+        
+        document.getElementById('nav-home').innerText = t.home;
+        document.getElementById('nav-exp').innerText = t.exp;
+        document.querySelector('.mob-nav-home').innerText = t.home;
+        document.querySelector('.mob-nav-exp').innerText = t.exp;
+
+        const { data, error } = await _supabase.from('team').select('*').order('id');
+        if (error) return console.error(error);
+
+        const container = document.getElementById('team-container');
+        container.innerHTML = data.map(m => `
+            <div class="team-card flex flex-col md:flex-row items-stretch">
+                <img src="${m.image_url}" class="md:w-1/3 h-64 md:h-auto object-cover">
+                <div class="p-8 flex-1">
+                    <h2 class="text-2xl font-bold text-slate-800">${m.name}</h2>
+                    <p class="text-blue-600 uppercase text-[10px] font-black mb-4 tracking-[0.2em]">${m['role_' + currentLang] || ''}</p>
+                    <p class="text-slate-600 leading-relaxed text-sm">${m['bio_' + currentLang] || ''}</p>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function updateLang(lang) {
+        currentLang = lang;
+        localStorage.setItem("lang", lang);
+        document.querySelectorAll('[id^="lang-"]').forEach(btn => {
+            btn.classList.remove('active-lang');
+            btn.classList.add('text-slate-400');
+        });
+        document.getElementById('lang-' + lang).classList.add('active-lang');
+        document.getElementById('lang-' + lang).classList.remove('text-slate-400');
+        loadTeam();
+    }
+
+    // Hamburger Script (1:1 aus Expertise)
+    const hamburgerBtn = document.getElementById('hamburger-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    
+    hamburgerBtn.addEventListener('click', () => {
+        hamburgerBtn.classList.toggle('open');
+        mobileMenu.classList.toggle('hidden');
+    });
+
+    loadTeam();
+</script>
+</body>
+</html>
